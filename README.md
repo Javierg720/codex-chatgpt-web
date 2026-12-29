@@ -4,6 +4,8 @@
 
 This unofficial Linux x86-64 build fixes Browser Smoke when ChatGPT shows 6.2 High under Latest and the GPT-5.6 Sol row is missing. The build was tested with a live 6.2 High session. It still reports version 6.2.2. An upstream update can replace the patch.
 
+[Follow the upstream pull request #1051](https://github.com/miuuyy/codex-chatgpt-web/pull/1051) · [Review the TypeScript changes and regression test](https://github.com/miuuyy/codex-chatgpt-web/pull/1051/files)
+
 ## Install
 
 Quit any running Codex Web GPT launcher from its tray menu. Keep the original AppImage for rollback. Download the patched AppImage and **SHA256SUMS** from the same release, then run these commands in the download folder.
@@ -21,6 +23,8 @@ Sign in inside the launcher. In **Setup**, select **Run smoke test**. The test s
 Both bundled copies of `smokeTestExclusive` read the version from the model button and available slider announcements. The test requires one supported version (6.2, 6, or 5.6) and passes it to both selection and the test turn. Missing or conflicting version evidence stops the test when the picker is present. The separate Luna-only path and the original pre-send checks remain in place.
 
 The base is the [upstream v6.2.2 Linux x64 AppImage](https://github.com/miuuyy/codex-chatgpt-web/releases/tag/v6.2.2) with SHA-256 `8b8bd407226908e3722b6da19eae4b542b01d80787d979bf181d11261d917b72`. Only `resources/runtime/app/browser-helper.cjs`, `resources/runtime/app/cli.js`, and `resources/runtime/manifest.json` differ after extraction. The [patch script](https://github.com/Javierg720/codex-chatgpt-web/blob/linux-smoke-fix/apply-smoke-fix.py) operates on the extracted upstream AppImage in a directory named `extracted`. The source archives contain the upstream source and this packaging patch. Use the AppImage to run the tested build.
+
+The upstream proposal also preserves v6.2.2's explicit 5.6 selection on older pickers that show only an effort label and no slider. The downloadable hotfix requires a version in this case. The two versions use the same selection checks on the 6.2 High picker shown below.
 
 ## Picker evidence
 
