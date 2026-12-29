@@ -21,3 +21,13 @@ Sign in inside the launcher. In **Setup**, select **Run smoke test**. The test s
 Both bundled copies of `smokeTestExclusive` read the version from the model button and available slider announcements. The test requires one supported version (6.2, 6, or 5.6) and passes it to both selection and the test turn. Missing or conflicting version evidence stops the test when the picker is present. The separate Luna-only path and the original pre-send checks remain in place.
 
 The base is the [upstream v6.2.2 Linux x64 AppImage](https://github.com/miuuyy/codex-chatgpt-web/releases/tag/v6.2.2) with SHA-256 `8b8bd407226908e3722b6da19eae4b542b01d80787d979bf181d11261d917b72`. Only `resources/runtime/app/browser-helper.cjs`, `resources/runtime/app/cli.js`, and `resources/runtime/manifest.json` differ after extraction. The [patch script](https://github.com/Javierg720/codex-chatgpt-web/blob/linux-smoke-fix/apply-smoke-fix.py) operates on the extracted upstream AppImage in a directory named `extracted`. The source archives contain the upstream source and this packaging patch. Use the AppImage to run the tested build.
+
+## Picker evidence
+
+These two cropped views show the same model picker in a live English session. The active slider announces 6.2 High. The only 5.6 row in the model list is Luna.
+
+![Current 6.2 High slider](docs/smoke-evidence/picker.png) ![Latest selected above 6 and GPT-5.6 Luna](docs/smoke-evidence/rows.png)
+
+## Development checks
+
+The upstream lockfiles are unchanged. Dependency audits flagged Hono in the root project and semver, tar and Vite in the launcher build dependencies. The Vite finding concerns the development server. The packaged AppImage uses the built renderer. See [upstream source](https://github.com/miuuyy/codex-chatgpt-web) for the full project and setup documentation.
