@@ -1,0 +1,79 @@
+#!/usr/bin/python3 -I
+"""Open installed Snap GUI apps in the logged-in user's desktop session."""
+import argparse
+import configparser
+from pathlib import Path
+import os
+import re
+import subprocess
+import sys
+import time
+import uuid
+
+def registered():
+    for entry in sorted(Path("/var/lib/snapd/desktop/applications").glob("*.desktop")):
+        try:
+            info = entry.lstat()
+            if not entry.is_file() or entry.is_symlink() or info.st_uid or info.st_mode & 0o022:
+                continue
+            cfg = configparser.ConfigParser(interpolation=None, strict=False)
+            cfg.read(entry, encoding="utf8")
+            app = cfg["Desktop Entry"]
+            if app.get("Type") != "Application" or any(app.getboolean(k, False) for k in ("Hidden", "NoDisplay", "Terminal")):
+                continue
+            # Only GUI launchers with no fixed parameters. Never evaluate a desktop file as shell code.
+            m = re.fullmatch(r"/snap/bin/([a-z0-9][a-z0-9_.-]*)(?: --)?(?: %[uUfF])?", app.get("Exec",""))
+            if not m or not os.access("/snap/bin/" + m[1], os.X_OK):
+                continue
+            instance = app["X-SnapInstanceName"]
+            name = app["X-SnapAppName"]
+            if m[1] == (instance if instance == name else instance + "." + name):
+                yield m[1], "snap." + instance + "." + name
+        except (OSError, KeyError, ValueError, configparser.Error):
+            continue
+
+def running(label):
+    for status in Path("/proc").glob("[0-9]*/attr/current"):
+        try:
+            if status.stat().st_uid == os.getuid() and status.read_text().split()[0] == label:
+                return True
+        except (OSError, IndexError, UnicodeError):
+            pass
+    return False
+
+def main():
+    opts = argparse.ArgumentParser(description=__doc__)
+    opts.add_argument("--list",action="store_true")
+    opts.add_argument("app",nargs="?")
+    args=opts.parse_args()
+    available=dict(registered())
+    if args.list:
+        print(*available,sep="\n")
+        return 0
+    if args.app not in available:
+        opts.error("Choose an installed desktop app ID from --list.")
+    label=available[args.app]
+    before=running(label)
+    unit="webgpt-open-"+args.app+"-"+uuid.uuid4().hex[:12]+".service"
+    command=["/snap/bin/"+args.app]
+    if args.app=="firefox":
+        command+=["--new-window","about:blank"]
+    result=subprocess.run(["/usr/bin/systemd-run","--user","--collect","--service-type=exec",
+                           "--unit="+unit,"--",*command])
+    if result.returncode:
+        return result.returncode
+    # A second invocation may hand off to a running application and exit normally.
+    for _ in range(20):
+        time.sleep(0.5)
+        if running(label):
+            if before:
+                print("Desktop launch dispatched. App was already running. Verify the handoff before claiming a new window.")
+            else:
+                print("New confined application process confirmed:", label)
+            print("Desktop unit:",unit)
+            return 0
+    print("No matching confined process confirmed. Check the user journal for",unit,file=sys.stderr)
+    return 1
+
+if __name__ == "__main__":
+    sys.exit(main())

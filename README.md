@@ -35,3 +35,14 @@ These two cropped views show the same model picker in a live English session. Th
 ## Development checks
 
 The upstream lockfiles are unchanged. Dependency audits flagged Hono in the root project and semver, tar and Vite in the launcher build dependencies. The Vite finding concerns the development server. The packaged AppImage uses the built renderer. See [upstream source](https://github.com/miuuyy/codex-chatgpt-web) for the full project and setup documentation.
+
+## Open Snap desktop apps through Native2 Local
+
+On a Linux desktop with Snap, Python 3 and a systemd user session, run these commands from the cloned repository.
+
+```sh
+install -Dm755 scripts/webgpt-open-app ~/.local/bin/webgpt-open-app
+~/.local/bin/webgpt-open-app --list
+```
+
+Add the [desktop instructions](docs/native2-linux-desktop.md) to your Codex AGENTS.md so WebGPT can use the helper when you ask it to open Firefox or another listed app.

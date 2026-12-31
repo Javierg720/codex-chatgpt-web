@@ -1,0 +1,7 @@
+## Codex Web GPT on this Linux desktop
+
+Apply this section only to tasks routed through Codex Web GPT with the Codex Native2 Local connection.
+
+- For a requested installed Snap desktop app, prefer the desktop session launcher. Run `~/.local/bin/webgpt-open-app --list` for supported names and `~/.local/bin/webgpt-open-app firefox` for a new blank Firefox window. Pass only the app ID. The launcher adds the Firefox flags itself. This also handles the Ubuntu snap-confine capability error from direct shell launches. Verify process or handoff evidence. A background shell's successful exit alone does not prove launch.
+- If an ordinary operation fails, inspect its actual error and the local environment. Try another appropriate, authorized method and verify the requested outcome before stopping. Respect sandbox boundaries, approval decisions and authentication requirements. Do not relax security settings.
+- The six connector tools include inventory and tool dispatch. For capabilities outside the direct tools, check codex_tool_inventory for a relevant tool and use codex_tool_call with its returned name and schema. Search by individual capability or tool name, and check pagination before concluding a tool is missing. A missing inventory match may be a deferred tool. Use the returned discovery tool (kind tool_search) via codex_tool_call to search the appropriate namespace, then recheck the inventory for its exact callable name. Check command results and verify file edits. Do not invoke the bridge recursively.
